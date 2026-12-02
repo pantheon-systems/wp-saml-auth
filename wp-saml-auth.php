@@ -1,7 +1,8 @@
 <?php
 /**
  * Plugin Name: WP SAML Auth
- * Version: 2.3.5-dev
+ * Version: 2.4.0-dev
+ * Requires PHP: 8.0
  * Description: SAML authentication for WordPress, using SimpleSAMLphp.
  * Author: Pantheon
  * Author URI: https://pantheon.io

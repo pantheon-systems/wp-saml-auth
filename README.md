@@ -3,8 +3,8 @@
 **Tags:** authentication, SAML  
 **Requires at least:** 6.4  
 **Tested up to:** 7.1  
-**Requires PHP:** 7.4  
-**Stable tag:** 2.3.5-dev  
+**Requires PHP:** 8.0  
+**Stable tag:** 2.4.0-dev  
 **License:** GPLv2 or later  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -389,6 +389,9 @@ There is no third step. Because SimpleSAMLphp loads WordPress, which has WP Nati
 
 ## Upgrade Notice ##
 
+### 2.4.0 ###
+Security release. Updates the bundled OneLogin SAML toolkit to fix a SAML signature validation issue in the internal connection type. Requires PHP 8.0 or later. Sites whose IdP encrypts assertions with RSA-1.5 must opt in with security.allowRSA15KeyTransport.
+
 ### 2.2.0 ###
 Security Notice: The recommended version of SimpleSAMLphp library is 2.3.7 or later when using the simplesamlphp SAML authentication type. SimpleSAMLphp 2.0.0 or later is required to fix CVE-2023-26881 (XML signature validation bypass vulnerability).
 
@@ -401,7 +404,13 @@ Minimum supported PHP version is 7.3.
 
 ## Changelog ##
 
-### 2.3.5-dev ###
+### 2.4.0-dev ###
+* **Security:** Updates `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2 to fix a SAML signature validation bypass in the `internal` connection type. All sites using the `internal` connection type should update.
+* **Security:** Rejects SAML responses that contain duplicate element IDs before they reach the SAML toolkit.
+* Returns a login error instead of a fatal error when the SAML toolkit throws while processing a response.
+* **BREAKING:** Increases minimum supported PHP version to 8.0, required by the updated SAML toolkit.
+* **BREAKING:** RSA-1.5 key transport for encrypted assertions is rejected by default. Set `security.allowRSA15KeyTransport` to `true` in `internal_config` if your IdP still uses it.
+* Values in `internal_config` are now XML-escaped when generating requests and SP metadata. Remove any manual escaping such as `&amp;` in IdP URLs to avoid double escaping.
 
 ### 2.3.4 (12 August 2026) ###
 * Restores the `vendor` directory to the WordPress.org package. 2.3.3 shipped without it, which broke SAML login for sites that took the update [[#499](https://github.com/pantheon-systems/wp-saml-auth/pull/499)].

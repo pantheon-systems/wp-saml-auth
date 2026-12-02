@@ -311,6 +311,46 @@ class WP_SAML_Auth {
 	}
 
 	/**
+	 * Whether a base64-encoded SAML response contains more than one element with the same ID.
+	 *
+	 * Signature references are resolved by ID, so a repeated ID lets a signature
+	 * validate one element while identity data is read from another.
+	 *
+	 * @param string $saml_response Base64-encoded SAMLResponse as posted to the ACS.
+	 * @return bool True when a duplicate ID is present.
+	 * @throws Exception When the XML contains a DOCTYPE declaration.
+	 */
+	public static function saml_response_has_duplicate_ids( $saml_response ) {
+		$xml = base64_decode( (string) $saml_response ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		if ( false === $xml || '' === $xml ) {
+			return false;
+		}
+
+		$dom             = new DOMDocument();
+		$previous_errors = libxml_use_internal_errors( true );
+		try {
+			$loaded = OneLogin\Saml2\Utils::loadXML( $dom, $xml );
+		} finally {
+			libxml_clear_errors();
+			libxml_use_internal_errors( $previous_errors );
+		}
+		if ( ! $loaded ) {
+			return false;
+		}
+
+		$xpath = new DOMXPath( $dom );
+		$seen  = [];
+		foreach ( $xpath->query( '//@*[local-name()="ID" or local-name()="Id" or local-name()="id"]' ) as $attribute ) {
+			if ( isset( $seen[ $attribute->value ] ) ) {
+				return true;
+			}
+			$seen[ $attribute->value ] = true;
+		}
+
+		return false;
+	}
+
+	/**
 	 * Do the SAML authentication dance
 	 */
 	public function do_saml_authentication() {
@@ -336,7 +376,15 @@ class WP_SAML_Auth {
 		$provider = $this->get_provider();
 		if ( is_a( $provider, 'OneLogin\Saml2\Auth' ) ) {
 			if ( ! empty( $_POST['SAMLResponse'] ) ) {
-				$provider->processResponse();
+				try {
+					if ( self::saml_response_has_duplicate_ids( wp_unslash( $_POST['SAMLResponse'] ) ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing
+						return new WP_Error( 'wp_saml_auth_invalid_response', __( 'User is not authenticated with SAML IdP. Reason: The SAML response contains duplicate element IDs.', 'wp-saml-auth' ) );
+					}
+					$provider->processResponse();
+				} catch ( Exception $e ) {
+					// Translators: Includes error reason from OneLogin.
+					return new WP_Error( 'wp_saml_auth_invalid_response', sprintf( __( 'User is not authenticated with SAML IdP. Reason: %s', 'wp-saml-auth' ), esc_html( $e->getMessage() ) ) );
+				}
 				if ( ! $provider->isAuthenticated() ) {
 					// Translators: Includes error reason from OneLogin.
 					return new WP_Error( 'wp_saml_auth_unauthenticated', sprintf( __( 'User is not authenticated with SAML IdP. Reason: %s', 'wp-saml-auth' ), $provider->getLastErrorReason() ) );
