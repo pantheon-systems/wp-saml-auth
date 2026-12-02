@@ -1,10 +1,10 @@
 === WP SAML Auth ===
-Contributors: getpantheon, danielbachhuber, Outlandish Josh, jspellman, jazzs3quence, AnaisPantheor
+Contributors: getpantheon, danielbachhuber, Outlandish Josh, jspellman, jazzs3quence, AnaisPantheor, metasim
 Tags: authentication, SAML
 Requires at least: 6.4
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0-dev
+Stable tag: 2.3.5-dev
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,11 +218,43 @@ If you're using the OneLogin connection type and need to modify the `internal_co
      * Modify the OneLogin SAML configuration.
      */
     add_filter( 'wp_saml_auth_internal_config', function( $config ) {
-        $config['security'] = array(
-            'requestedAuthnContext' => false,
-        );
+        $config['security']['requestedAuthnContext'] = false;
         return $config;
     } );
+
+In multisite environments, you can prevent auto-provisioned users from being automatically added to sites using the `wp_saml_auth_auto_add_to_blog` filter. By default, WordPress multisite adds new users to the site where they log in (typically site ID 1) with the `default_role`.
+
+    /**
+     * Prevent auto-provisioned users from being added to any site.
+     * Users will be created as network users only.
+     */
+    add_filter( 'wp_saml_auth_auto_add_to_blog', '__return_false' );
+
+You can also prevent users from being added only to specific sites:
+
+    /**
+     * Prevent auto-provisioned users from being added to site ID 1,
+     * but allow them to be added to other sites.
+     */
+    add_filter( 'wp_saml_auth_auto_add_to_blog', function( $add_user, $blog_id ) {
+        // Don't add users to site ID 1
+        if ( 1 === $blog_id ) {
+            return false;
+        }
+        return $add_user;
+    }, 10, 2 );
+
+When this filter returns `false`, users are created as network users without being added to the site. This is useful for large multisite installations where you want to manage site membership separately from authentication.
+
+**Note for developers using the `wp_saml_auth_new_user_authenticated` action:** When this filter returns `false`, the user passed to `wp_saml_auth_new_user_authenticated` will have no role on the current site. If your hook relies on `$user->roles`, check for an empty array:
+
+    add_action( 'wp_saml_auth_new_user_authenticated', function( $user, $attributes ) {
+        if ( empty( $user->roles ) ) {
+            // Network-only user, no role on this site.
+            return;
+        }
+        // Your existing logic.
+    }, 10, 2 );
 
 == Installing SimpleSAMLphp ==
 
@@ -299,7 +331,7 @@ Use `wp help saml-auth <command>` to learn more about each command.
 
 == Contributing ==
 
-See [CONTRIBUTING.md](https://github.com/pantheon-systems/wp-saml-auth/blob/master/CONTRIBUTING.md) for information on contributing.
+See [CONTRIBUTING.md](https://github.com/pantheon-systems/wp-saml-auth/blob/main/CONTRIBUTING.md) for information on contributing.
 
 == Frequently Asked Questions ==
 
@@ -364,13 +396,32 @@ Minimum supported PHP version is 7.3.
 
 == Changelog ==
 
-= 2.3.0-dev =
-* Adds `wp_saml_auth_internal_config` filter to allow customization of the OneLogin SAML configuration [[#497](https://github.com/pantheon-systems/wp-saml-auth/pull/497)].
+= 2.3.5-dev =
+
+= 2.3.4 (12 August 2026) =
+* Restores the `vendor` directory to the WordPress.org package. 2.3.3 shipped without it, which broke SAML login for sites that took the update [[#499](https://github.com/pantheon-systems/wp-saml-auth/pull/499)].
+
+= 2.3.3 (11 August 2026) =
+* **Security:** Fixes an account takeover where an accent-insensitive database collation could match a SAML attribute to the wrong WordPress user. User lookup is now verified with a case-insensitive, accent-sensitive comparison [[#495](https://github.com/pantheon-systems/wp-saml-auth/pull/495)].
+* Adds PHP 8.5 compatibility [[#482](https://github.com/pantheon-systems/wp-saml-auth/pull/482)].
+* Updates dependencies [[#492](https://github.com/pantheon-systems/wp-saml-auth/pull/492)][[#494](https://github.com/pantheon-systems/wp-saml-auth/pull/494)].
+
+= 2.3.2 (15 May 2026) =
+* Update dependencies [[#477](https://github.com/pantheon-systems/wp-saml-auth/pull/477)].
+
+= 2.3.1 (March 6, 2026) =
+* Adds `wp_saml_auth_auto_add_to_blog` filter to control whether auto-provisioned users are added to sites in multisite environments [[#465](https://github.com/pantheon-systems/wp-saml-auth/pull/465)].
+* When `wp_saml_auth_auto_add_to_blog` returns `false`, the `wp_saml_auth_new_user_authenticated` action will receive a user with no role on the current site. Hooks relying on `$user->roles` being non-empty should account for this [[#465](https://github.com/pantheon-systems/wp-saml-auth/pull/465)].
+
+= 2.3.0 (January 8, 2026) =
 * Adds PHP 8.4 compatibility [[#410](https://github.com/pantheon-systems/wp-saml-auth/pull/410)].
 * Increases minimum supported PHP version to 7.4.
 * Compatible with WordPress 6.9
 * Fix warning message on the plugin's settings page for users who aren't using SimpleSAML [[#445](https://github.com/pantheon-systems/wp-saml-auth/pull/445)][[#451](https://github.com/pantheon-systems/wp-saml-auth/pull/451)].
 * Skip SimpleSAMLphp autoloader discovery when the SimpleSAML\Auth\Simple class is already loaded [[#444](https://github.com/pantheon-systems/wp-saml-auth/pull/444)].
+* Adds `wp_saml_auth_internal_config` filter to allow customization of the OneLogin SAML configuration [[#497](https://github.com/pantheon-systems/wp-saml-auth/pull/497)].
+* Fix autoloader detection logic for Composer-installed SimpleSAMLphp.[[#452](https://github.com/pantheon-systems/wp-saml-auth/pull/452)]
+* Fix incorrect warning display when SimpleSAMLphp version detection succeeds. [[#455](https://github.com/pantheon-systems/wp-saml-auth/pull/455)]
 
 = 2.2.0 (9 June 2024) =
 * Add a hook to modify returned attributes. [[#379](https://github.com/pantheon-systems/wp-saml-auth/pull/379/)]
