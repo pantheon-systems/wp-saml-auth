@@ -13,7 +13,6 @@ behat.yml
 behat-1.18.yml
 catalog-info.yml
 CODEOWNERS
-composer.json
 composer.lock
 CONTRIBUTING.md
 phpcs.xml.dist

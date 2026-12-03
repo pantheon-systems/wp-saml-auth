@@ -8,7 +8,6 @@
  * Plugin URI: https://wordpress.org/plugins/wp-saml-auth/
  * License: GPL-2.0-or-later
  * Text Domain: wp-saml-auth
- * Domain Path: /languages
  *
  * @package Wp_Saml_Auth
  */
@@ -20,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Bootstrap the WP SAML Auth plugin.
  */
-function wpsa_boostrap() {
+function wp_saml_auth_bootstrap() {
 	if ( ! defined( 'WP_SAML_AUTH_AUTOLOADER' ) ) {
 		define( 'WP_SAML_AUTH_AUTOLOADER', __DIR__ . '/vendor/autoload.php' );
 	}
@@ -49,10 +48,12 @@ function wpsa_boostrap() {
 /**
  * Provides default options for WP SAML Auth.
  *
+ * TODO: Rename to wp_saml_auth_filter_option() in 3.0.
+ *
  * @param mixed  $value       Configuration value.
  * @param string $option_name Configuration option name.
  */
-function wpsa_filter_option( $value, $option_name ) {
+function wpsa_filter_option( $value, $option_name ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Public name kept for back-compat; see TODO.
 	$defaults = [
 		/**
 		 * Type of SAML connection bridge to use.
@@ -213,5 +214,16 @@ function wpsa_filter_option( $value, $option_name ) {
 	return $value;
 }
 
+/**
+ * Deprecated alias of wp_saml_auth_bootstrap(), kept for backwards compatibility.
+ *
+ * TODO: Remove in 3.0.
+ *
+ * @deprecated Use wp_saml_auth_bootstrap() instead.
+ */
+function wpsa_boostrap() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Back-compat alias for the original function name.
+	wp_saml_auth_bootstrap();
+}
+
 // Bootstrap the plugin.
-wpsa_boostrap();
+wp_saml_auth_bootstrap();
