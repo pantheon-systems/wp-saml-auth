@@ -403,6 +403,9 @@ Minimum supported PHP version is 7.3.
 
 ### 2.3.5-dev ###
 * Fixes an error on logout with the internal SAML connection type when no Single Logout Service URL is configured.
+* Clears WordPress Plugin Check warnings: unslashes `REQUEST_URI` before sanitizing, documents the intentional nonce-less SAML request reads, and removes the `load_plugin_textdomain()` call and the bundled `languages/` directory, since WordPress.org provides translations.
+* Renames the global function `wpsa_boostrap()` to `wp_saml_auth_bootstrap()`. The old name remains as a deprecated wrapper, so direct calls keep working. `wpsa_filter_option()` keeps its name for now so `remove_filter()` callers are unaffected; it will be renamed in 3.0.
+* Ships `composer.json` in the WordPress.org package alongside `vendor/`.
 
 ### 2.3.4 (12 August 2026) ###
 * Restores the `vendor` directory to the WordPress.org package. 2.3.3 shipped without it, which broke SAML login for sites that took the update [[#499](https://github.com/pantheon-systems/wp-saml-auth/pull/499)].

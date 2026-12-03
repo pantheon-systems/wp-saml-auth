@@ -48,7 +48,6 @@ class WP_SAML_Auth {
 		if ( ! isset( self::$instance ) ) {
 			self::$instance = new WP_SAML_Auth();
 			add_action( 'init', [ self::$instance, 'action_init' ] );
-			add_action( 'plugins_loaded', [ self::$instance, 'load_textdomain' ] );
 		}
 		return self::$instance;
 	}
@@ -142,6 +141,7 @@ class WP_SAML_Auth {
 					esc_html( $path )
 				);
 
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only runs when WP_DEBUG is enabled.
 			error_log( $error_message );
 		}
 	}
@@ -305,8 +305,10 @@ class WP_SAML_Auth {
 		}
 
 		if ( ! $permit_wp_login ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- SAML requests are initiated by the IdP or SP redirect and cannot carry a WP nonce.
 			$should_saml = ! isset( $_GET['loggedout'] );
 		} else {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- SAML requests are initiated by the IdP or SP redirect and cannot carry a WP nonce.
 			$should_saml = isset( $_POST['SAMLResponse'] ) || ( isset( $_GET['action'] ) && 'wp-saml-auth' === $_GET['action'] );
 		}
 
@@ -342,6 +344,7 @@ class WP_SAML_Auth {
 
 		$provider = $this->get_provider();
 		if ( is_a( $provider, 'OneLogin\Saml2\Auth' ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- SAML requests are initiated by the IdP or SP redirect and cannot carry a WP nonce.
 			if ( ! empty( $_POST['SAMLResponse'] ) ) {
 				$provider->processResponse();
 				if ( ! $provider->isAuthenticated() ) {
@@ -368,7 +371,7 @@ class WP_SAML_Auth {
 				}
 			} else {
 				$redirect_to = filter_input( INPUT_GET, 'redirect_to', FILTER_SANITIZE_URL );
-				$redirect_to = $redirect_to ? $redirect_to : ( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( $_SERVER['REQUEST_URI'] ) : null );
+				$redirect_to = $redirect_to ? $redirect_to : ( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : null );
 				/**
 				 * Allows forceAuthn="true" to be enabled.
 				 *
@@ -398,10 +401,10 @@ class WP_SAML_Auth {
 			} else {
 				$redirect_to = wp_login_url();
 				// Make sure we're only dealing with the URI components and not arguments.
-				$request = explode( '?', sanitize_text_field( $_SERVER['REQUEST_URI'] ) );
+				$request = explode( '?', sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
 				// Only persist redirect_to when it's not wp-login.php.
 				if ( false === stripos( $redirect_to, reset( $request ) ) ) {
-					$redirect_to = add_query_arg( 'redirect_to', sanitize_text_field( $_SERVER['REQUEST_URI'] ), $redirect_to );
+					$redirect_to = add_query_arg( 'redirect_to', sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), $redirect_to );
 				} else {
 					$redirect_to = add_query_arg( [ 'action' => 'wp-saml-auth' ], $redirect_to );
 				}
@@ -632,6 +635,7 @@ class WP_SAML_Auth {
 		} catch ( \Exception $e ) {
 			// Log an error to the debug log.
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only runs when WP_DEBUG is enabled.
 				error_log( sprintf(
 					// Translators: %s is the error message returned from the exception.
 					__( 'SimpleSAMLphp autoloader not found. Error: %s', 'wp-saml-auth' ),
@@ -665,6 +669,7 @@ class WP_SAML_Auth {
 			} catch ( \Exception $e ) {
 				// Log an error to the debug log.
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only runs when WP_DEBUG is enabled.
 					error_log( sprintf(
 						// Translators: %s is the error message returned from the exception.
 						__( 'Error getting SimpleSAMLphp version: %s', 'wp-saml-auth' ),
@@ -689,6 +694,7 @@ class WP_SAML_Auth {
 			} catch ( \Exception $e ) {
 				// Log an error to the debug log.
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only runs when WP_DEBUG is enabled.
 					error_log( sprintf(
 						// Translators: %s is the error message returned from the exception.
 						__( 'Error getting SimpleSAMLphp version: %s', 'wp-saml-auth' ),
@@ -701,6 +707,7 @@ class WP_SAML_Auth {
 		if ( ! is_dir( $base_dir ) ) {
 			// Log an error to the debug log if the base directory does not exist.
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only runs when WP_DEBUG is enabled.
 				error_log( sprintf(
 					// Translators: %s is the base directory we tried.
 					__( 'SimpleSAMLphp base directory does not exist: %s', 'wp-saml-auth' ),
@@ -815,6 +822,7 @@ class WP_SAML_Auth {
 		// Scenario 2 - If we do not have a SimpleSAMLphp version, we haven't set up SimpleSAMLphp correctly.
 		if ( ! $simplesamlphp_version ) {
 			// Only show this notice if we're on the settings page.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the current admin page; no state change.
 			if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'wp-saml-auth-settings' ) {
 				return;
 			}
@@ -887,6 +895,7 @@ class WP_SAML_Auth {
 		}
 		// Scenario 4 - Unable to determine SimpleSAMLphp version ("unknown").
 		// Only show this notice if we're on the settings page.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the current admin page; no state change.
 		if ( ! isset( $_GET['page'] ) || $_GET['page'] !== 'wp-saml-auth-settings' ) {
 			return;
 		}
@@ -906,14 +915,5 @@ class WP_SAML_Auth {
 				],
 			]
 		);
-	}
-
-	/**
-	 * Loads Plugin translation files.
-	 *
-	 * @since 1.1.1
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain( 'wp-saml-auth', false, dirname( plugin_basename( __FILE__ ), 2 ) . '/languages' );
 	}
 }
