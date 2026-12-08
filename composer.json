@@ -16,7 +16,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "onelogin/php-saml": "^4.0",
+        "onelogin/php-saml": "^3.11.1",
         "php": "^7.3 || ^8.0"
     },
     "require-dev": {
