@@ -40,7 +40,7 @@ jobs:
       COMPOSER_NO_INTERACTION: 1
       COMPOSER_NO_AUDIT: 1
       COMPOSER_PROCESS_TIMEOUT: 0
-      WP_VERSION: 6.8.3
+      WP_VERSION: latest
 
     steps:
       - name: Checkout
@@ -56,10 +56,11 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Install MySQL client
+      - name: Install system packages
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y mysql-client sendmail rsync
+          sudo apt-get install -y sendmail rsync
+          mysql --version
 
       - name: Setup WP-CLI
         uses: godaddy-wordpress/setup-wp-cli@80c9a89bd347082429795c0f12acf567e2c390d4 # 1
@@ -114,7 +115,7 @@ jobs:
           coverage: none
 
       - name: Install Terminus
-        uses: pantheon-systems/terminus-github-actions@34305c662bb28fb2935aa5556cab46643a0c5170 # v1.2.11
+        uses: pantheon-systems/terminus-github-actions@26fc7c754c80fd1c9fe2d6d3ae77528a15033b6f # v1.2.13
         with:
           pantheon-machine-token: ${{ secrets.TERMINUS_TOKEN }}
 
@@ -159,11 +160,6 @@ jobs:
         run: |
           set -eux
           bash bin/behat-prepare.sh
-
-      - name: Wait for Pantheon workflow
-        run: |
-          SITE_ENV="${TERMINUS_SITE}.${TERMINUS_ENV}"
-          terminus workflow:wait "$SITE_ENV"
 
       - name: Wait until site responds
         run: |
@@ -212,7 +208,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Terminus
-        uses: pantheon-systems/terminus-github-actions@34305c662bb28fb2935aa5556cab46643a0c5170 # v1.2.11
+        uses: pantheon-systems/terminus-github-actions@26fc7c754c80fd1c9fe2d6d3ae77528a15033b6f # v1.2.13
         with:
           pantheon-machine-token: ${{ secrets.TERMINUS_TOKEN }}
 
