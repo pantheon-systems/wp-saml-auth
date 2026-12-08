@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'name' => 'pantheon-systems/wp-saml-auth',
+        'pretty_version' => 'dev-release',
+        'version' => 'dev-release',
+        'reference' => '59ff157af5230e9bb73393d05985386fc5b3f3e9',
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        'onelogin/php-saml' => array(
+            'pretty_version' => '3.11.1',
+            'version' => '3.11.1.0',
+            'reference' => '335004b257142339b00f02f348b38e734a07d3a0',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../onelogin/php-saml',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'pantheon-systems/wp-saml-auth' => array(
+            'pretty_version' => 'dev-release',
+            'version' => 'dev-release',
+            'reference' => '59ff157af5230e9bb73393d05985386fc5b3f3e9',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'robrichards/xmlseclibs' => array(
+            'pretty_version' => '3.1.5',
+            'version' => '3.1.5.0',
+            'reference' => '03062be78178cbb5e8f605cd255dc32a14981f92',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../robrichards/xmlseclibs',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);
