@@ -40,7 +40,7 @@ jobs:
       COMPOSER_NO_INTERACTION: 1
       COMPOSER_NO_AUDIT: 1
       COMPOSER_PROCESS_TIMEOUT: 0
-      WP_VERSION: 6.8.3
+      WP_VERSION: latest
 
     steps:
       - name: Checkout
