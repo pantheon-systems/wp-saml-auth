@@ -160,11 +160,6 @@ jobs:
           set -eux
           bash bin/behat-prepare.sh
 
-      - name: Wait for Pantheon workflow
-        run: |
-          SITE_ENV="${TERMINUS_SITE}.${TERMINUS_ENV}"
-          terminus workflow:wait "$SITE_ENV"
-
       - name: Wait until site responds
         run: |
           set -e
