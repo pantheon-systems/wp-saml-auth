@@ -75,6 +75,26 @@ class WP_SAML_Auth {
 	}
 
 	/**
+	 * Applies the plugin's security defaults to the internal (OneLogin) configuration.
+	 *
+	 * RSA 1.5 key transport for encrypted assertions is refused unless a site opts
+	 * in with `security.allowRSA15KeyTransport`. The bundled SAML toolkit allows it
+	 * by default. This runs after the `wp_saml_auth_internal_config` filter so the
+	 * default also holds for sites that replace `internal_config` entirely.
+	 *
+	 * @param array $auth_config The internal configuration array for OneLogin.
+	 * @return array
+	 */
+	public static function apply_security_defaults( $auth_config ) {
+		if ( ! is_array( $auth_config ) ) {
+			return $auth_config;
+		}
+		$security                = isset( $auth_config['security'] ) && is_array( $auth_config['security'] ) ? $auth_config['security'] : [];
+		$auth_config['security'] = array_merge( [ 'allowRSA15KeyTransport' => false ], $security );
+		return $auth_config;
+	}
+
+	/**
 	 * Determines the provider class to use and loads an instance of it, stores it to ->provider
 	 *
 	 * @return void
@@ -95,6 +115,7 @@ class WP_SAML_Auth {
 			 * @param array $auth_config The internal configuration array for OneLogin.
 			 */
 			$auth_config    = apply_filters( 'wp_saml_auth_internal_config', $auth_config );
+			$auth_config    = self::apply_security_defaults( $auth_config );
 			$this->provider = new OneLogin\Saml2\Auth( $auth_config );
 		} else {
 			// Check if SimpleSAMLphp class is already autoloaded (2.x first, then 1.18).

@@ -388,6 +388,9 @@ Note: the declaration does need to be at the top of `_include.php`, to ensure Wo
 There is no third step. Because SimpleSAMLphp loads WordPress, which has WP Native PHP Sessions active, SimpleSAMLphp and WP SAML Auth will be able to communicate to one another on a multi web node environment.
 
 ## Upgrade Notice ##
+### 2.3.5 ###
+Security Notice: Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type. Update promptly. The minimum supported PHP version is unchanged. Encrypted assertions that use RSA-1.5 key transport are now rejected by default; see the changelog to opt back in.
+
 
 ### 2.2.0 ###
 Security Notice: The recommended version of SimpleSAMLphp library is 2.3.7 or later when using the simplesamlphp SAML authentication type. SimpleSAMLphp 2.0.0 or later is required to fix CVE-2023-26881 (XML signature validation bypass vulnerability).
@@ -402,10 +405,13 @@ Minimum supported PHP version is 7.3.
 ## Changelog ##
 
 ### 2.3.5-dev ###
+* **Security:** Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type. PHP 7.4 remains supported.
+* **Behavior change:** Encrypted assertions that use RSA-1.5 key transport are now rejected by default. Sites whose IdP still encrypts with RSA-1.5 can restore the previous behavior by setting `security.allowRSA15KeyTransport` to `true` in the `wp_saml_auth_internal_config` filter.
 * Fixes an error on logout with the internal SAML connection type when no Single Logout Service URL is configured.
-* Clears WordPress Plugin Check warnings: unslashes `REQUEST_URI` before sanitizing, documents the intentional nonce-less SAML request reads, and removes the `load_plugin_textdomain()` call and the bundled `languages/` directory, since WordPress.org provides translations.
-* Renames the global function `wpsa_boostrap()` to `wp_saml_auth_bootstrap()`. The old name remains as a deprecated wrapper, so direct calls keep working. `wpsa_filter_option()` keeps its name for now so `remove_filter()` callers are unaffected; it will be renamed in 3.0.
+* Renames `wpsa_boostrap()` to `wp_saml_auth_bootstrap()`. The old name remains as a deprecated wrapper.
+* Addresses WordPress Plugin Check warnings and removes the bundled `languages/` directory, since WordPress.org provides translations.
 * Ships `composer.json` in the WordPress.org package alongside `vendor/`.
+* On PHP 8.4 and later, `onelogin/php-saml` 3.x emits "implicitly nullable parameter" deprecation notices. They do not affect behavior.
 
 ### 2.3.4 (12 August 2026) ###
 * Restores the `vendor` directory to the WordPress.org package. 2.3.3 shipped without it, which broke SAML login for sites that took the update [[#499](https://github.com/pantheon-systems/wp-saml-auth/pull/499)].
