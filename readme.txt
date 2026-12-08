@@ -4,7 +4,7 @@ Tags: authentication, SAML
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.5-dev
+Stable tag: 2.3.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -399,7 +399,7 @@ Minimum supported PHP version is 7.3.
 
 == Changelog ==
 
-= 2.3.5-dev =
+= 2.3.5 (8 December 2026) =
 * **Security:** Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type.
 * **Behavior change:** Encrypted assertions that use RSA-1.5 key transport are now rejected by default. Sites whose IdP still encrypts with RSA-1.5 can restore the previous behavior by setting `security.allowRSA15KeyTransport` to `true` in the `wp_saml_auth_internal_config` filter.
 * Fixes an error on logout with the internal SAML connection type when no Single Logout Service URL is configured.
