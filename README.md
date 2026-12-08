@@ -4,7 +4,7 @@
 **Requires at least:** 6.4  
 **Tested up to:** 7.2  
 **Requires PHP:** 7.4  
-**Stable tag:** 2.3.6-dev  
+**Stable tag:** 2.3.6  
 **License:** GPLv2 or later  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -404,7 +404,7 @@ Minimum supported PHP version is 7.3.
 
 ## Changelog ##
 
-### 2.3.6-dev ###
+### 2.3.6 (8 December 2026) ###
 
 ### 2.3.5 (8 December 2026) ###
 * **Security:** Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type.
