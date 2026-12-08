@@ -56,10 +56,11 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Install MySQL client
+      - name: Install system packages
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y mysql-client sendmail rsync
+          sudo apt-get install -y sendmail rsync
+          mysql --version
 
       - name: Setup WP-CLI
         uses: godaddy-wordpress/setup-wp-cli@80c9a89bd347082429795c0f12acf567e2c390d4 # 1
