@@ -21,14 +21,12 @@ For thorough validation, tests should cover both connection types across all sce
 **Functionality Tests (login, authentication):**
 | SimpleSAMLphp Version | `connection_type='simplesamlphp'` | `connection_type='internal'` |
 |-----------------------|----------------------------------|------------------------------|
-| 1.18.0 | ✓ Test SAML auth works | ✓ Test OneLogin works |
 | 2.0.0 | ✓ Test SAML auth works | ✓ Test OneLogin works |
 | 2.4.0 | ✓ Test SAML auth works | ✓ Test OneLogin works |
 
 **Warning Message Tests:**
 | SimpleSAMLphp Version | `connection_type='simplesamlphp'` | `connection_type='internal'` |
 |-----------------------|----------------------------------|------------------------------|
-| 1.18.0 | ✓ Critical warning shows | ✓ NO warning (not using SimpleSAMLphp) |
 | 2.0.0 | ✓ Security warning shows | ✓ NO warning (not using SimpleSAMLphp) |
 | 2.4.0 | ✓ NO warning (current) | ✓ NO warning (not using SimpleSAMLphp) |
 
@@ -54,39 +52,10 @@ This comprehensive approach validates:
 
 The Behat test suite validates SAML authentication against multiple SimpleSAMLphp versions:
 
-- SimpleSAMLphp 1.18.0 (legacy, has known limitations)
 - SimpleSAMLphp 2.0.0
 - SimpleSAMLphp 2.4.0
 
 ### Known Limitations
-
-#### SimpleSAMLphp 1.18.0
-
-SimpleSAMLphp 1.18.0 has known test compatibility issues with the Goutte headless browser used by Behat.
-
-**Limited Test Coverage:**
-
-Due to redirect handling differences in SimpleSAMLphp 1.18.0, the test suite for this version **skips all Pantheon WordPress upstream tests** and only runs:
-
-- **Basic login test**: Verifies that users can authenticate successfully
-- **Critical vulnerability notice test**: Confirms that administrators see the CVE-2023-26881 security alert
-
-The Pantheon upstream tests (comments, users, terms, etc.) are skipped because they require reliable admin login, which is problematic with 1.18.0's redirect handling.
-
-**Why Limited Testing:**
-
-SimpleSAMLphp 1.18.0 (released 2018) uses older redirect patterns that don't work reliably with Goutte's form submission handling. Rather than maintain brittle tests, we focus on essential functionality verification.
-
-**Context:**
-
-- SimpleSAMLphp 1.18.0 is **7 years old** and contains **critical security vulnerabilities** (CVE-2023-26881)
-- The plugin displays critical security warnings for this version
-- The minimum recommended version is **2.3.7**
-- SimpleSAMLphp 1.18.0 support is maintained for backward compatibility only
-
-**Resolution:**
-
-Production users should upgrade to SimpleSAMLphp 2.3.7 or later. The limited test suite ensures basic functionality works while acknowledging the deprecated status of this version.
 
 #### SimpleSAMLphp 2.0.0+
 

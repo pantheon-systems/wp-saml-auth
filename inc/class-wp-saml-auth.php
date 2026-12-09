@@ -25,14 +25,6 @@ class WP_SAML_Auth {
 	private $provider = null;
 
 	/**
-	 * Class name to instantiate for SimpleSAML Auth.
-	 * Replaced with namespaced version if available.
-	 *
-	 * @var string
-	 */
-	private $simplesamlphp_class = 'SimpleSAML_Auth_Simple';
-
-	/**
 	 * Guard flag to prevent recursion when resolving the autoloader via option.
 	 *
 	 * @var bool
@@ -118,31 +110,24 @@ class WP_SAML_Auth {
 			$auth_config    = self::apply_security_defaults( $auth_config );
 			$this->provider = new OneLogin\Saml2\Auth( $auth_config );
 		} else {
-			// Check if SimpleSAMLphp class is already autoloaded (2.x first, then 1.18).
-			if ( class_exists( 'SimpleSAML\Auth\Simple' ) ) {
-				$this->simplesamlphp_class = 'SimpleSAML\Auth\Simple';
-			} elseif ( ! class_exists( 'SimpleSAML_Auth_Simple' ) ) {
-				// Neither class exists, find and load the autoloader.
+			// If SimpleSAMLphp isn't already autoloaded, find and load its autoloader.
+			if ( ! class_exists( 'SimpleSAML\Auth\Simple' ) ) {
 				$simplesamlphp_autoloader = self::get_simplesamlphp_autoloader();
 
-				if ( ! empty( $simplesamlphp_autoloader ) && file_exists( $simplesamlphp_autoloader ) ) {
-					require_once $simplesamlphp_autoloader;
-				} else {
+				if ( empty( $simplesamlphp_autoloader ) || ! file_exists( $simplesamlphp_autoloader ) ) {
 					$this->log_autoloader_error( $simplesamlphp_autoloader );
 					return;
 				}
 
-				// After loading, determine which class is available.
-				if ( class_exists( 'SimpleSAML\Auth\Simple' ) ) {
-					$this->simplesamlphp_class = 'SimpleSAML\Auth\Simple';
-				} elseif ( ! class_exists( 'SimpleSAML_Auth_Simple' ) ) {
+				require_once $simplesamlphp_autoloader;
+
+				if ( ! class_exists( 'SimpleSAML\Auth\Simple' ) ) {
 					$this->log_autoloader_error();
 					return;
 				}
 			}
-			// else: SimpleSAML_Auth_Simple exists, use default class name.
 
-			$this->provider = new $this->simplesamlphp_class( self::get_option( 'auth_source' ) );
+			$this->provider = new SimpleSAML\Auth\Simple( self::get_option( 'auth_source' ) );
 		}
 	}
   
@@ -155,10 +140,10 @@ class WP_SAML_Auth {
 	protected function log_autoloader_error( $path = '' ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			$error_message = empty( $path )
-				? __( 'WP SAML Auth: SimpleSAMLphp autoloader could not be loaded for set_provider.', 'wp-saml-auth' )
+				? __( 'WP SAML Auth: SimpleSAMLphp autoloader could not be loaded for set_provider. SimpleSAMLphp 2.x is required.', 'wp-saml-auth' )
 				: sprintf(
 					// Translators: %s is the path to the SimpleSAMLphp autoloader file (if found).
-					__( 'WP SAML Auth: SimpleSAMLphp autoloader could not be loaded for set_provider. Path determined: %s', 'wp-saml-auth' ),
+					__( 'WP SAML Auth: SimpleSAMLphp autoloader could not be loaded for set_provider. SimpleSAMLphp 2.x is required. Path determined: %s', 'wp-saml-auth' ),
 					esc_html( $path )
 				);
 
@@ -409,7 +394,7 @@ class WP_SAML_Auth {
 
 				$provider->login( $redirect_to, $parameters, $force_authn );
 			}
-		} elseif ( is_a( $provider, $this->simplesamlphp_class ) ) {
+		} elseif ( is_a( $provider, 'SimpleSAML\Auth\Simple' ) ) {
 			$redirect_to = filter_input( INPUT_GET, 'redirect_to', FILTER_SANITIZE_URL );
 			if ( $redirect_to ) {
 				$redirect_to = add_query_arg(
@@ -565,7 +550,7 @@ class WP_SAML_Auth {
 	 *   1. A valid path resulting from the 'wp_saml_auth_ssp_autoloader' filter.
 	 *   2. The path configured via the 'simplesamlphp_autoload' option, if set and exists.
 	 *   3. A set of default paths, which can be filtered via 'wp_saml_auth_simplesamlphp_path_array'.
-	 *      For each path, it checks if the directory exists and contains 'lib/_autoload.php'.
+	 *      For each path, it checks if the directory exists and contains 'vendor/autoload.php'.
 	 *
 	 * @return string The path to the SimpleSAMLphp autoloader file, or an empty string if not found.
 	 */
@@ -614,14 +599,8 @@ class WP_SAML_Auth {
 			$trimmed_base = rtrim( $base_path, '/\\' );
 
 			if ( is_dir( $trimmed_base ) ) {
-				// Check for SimpleSAMLphp 2.x autoloader first (vendor/autoload.php).
+				// Check for the SimpleSAMLphp 2.x autoloader (vendor/autoload.php).
 				$simplesamlphp_autoloader_path = $trimmed_base . '/vendor/autoload.php';
-				if ( file_exists( $simplesamlphp_autoloader_path ) ) {
-					return $simplesamlphp_autoloader_path;
-				}
-
-				// Fall back to SimpleSAMLphp 1.x autoloader (lib/_autoload.php).
-				$simplesamlphp_autoloader_path = $trimmed_base . '/lib/_autoload.php';
 				if ( file_exists( $simplesamlphp_autoloader_path ) ) {
 					return $simplesamlphp_autoloader_path;
 				}
@@ -647,7 +626,7 @@ class WP_SAML_Auth {
 	 */
 	public function get_simplesamlphp_version() {
 		$simplesamlphp_autoloader = self::get_simplesamlphp_autoloader();
-		$base_dir = rtrim( preg_replace( '#/lib/?$#', '', dirname( $simplesamlphp_autoloader ) ), '/\\' );
+		$base_dir = rtrim( dirname( $simplesamlphp_autoloader ), '/\\' );
 
 		try {
 			if ( file_exists( $simplesamlphp_autoloader ) ) {
@@ -685,31 +664,6 @@ class WP_SAML_Auth {
 					$ssp_version = $simple_saml_config->getVersion();
 					if ( ! empty( $ssp_version ) && is_string( $ssp_version ) ) {
 						return $ssp_version;
-					}
-				}
-			} catch ( \Exception $e ) {
-				// Log an error to the debug log.
-				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only runs when WP_DEBUG is enabled.
-					error_log( sprintf(
-						// Translators: %s is the error message returned from the exception.
-						__( 'Error getting SimpleSAMLphp version: %s', 'wp-saml-auth' ),
-						$e->getMessage()
-					) );
-				}
-			}
-		}
-
-		// Try to get version from legacy SimpleSAML_Configuration class (SSP < 2.0).
-		if ( class_exists( 'SimpleSAML_Configuration' ) ) {
-			try {
-				if ( is_callable( [ 'SimpleSAML_Configuration', 'getConfig' ] ) ) {
-					$simple_saml_config_obj = \SimpleSAML_Configuration::getConfig();
-					if ( is_object( $simple_saml_config_obj ) && method_exists( $simple_saml_config_obj, 'getVersion' ) ) {
-						$ssp_version = $simple_saml_config_obj->getVersion();
-						if ( ! empty( $ssp_version ) && is_string( $ssp_version ) ) {
-							return $ssp_version;
-						}
 					}
 				}
 			} catch ( \Exception $e ) {

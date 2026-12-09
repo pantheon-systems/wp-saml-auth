@@ -106,17 +106,15 @@ To configure the plugin with a filter, or for additional detail on each setting,
              * Path to SimpleSAMLphp autoloader.
              *
              * SimpleSAMLphp v2.x uses 'vendor/autoload.php'
-             * SimpleSAMLphp v1.x uses 'lib/_autoload.php'
              *
              * The plugin will automatically search for SimpleSAMLphp in common
-             * installation paths and detect the correct autoloader for both versions.
+             * installation paths and detect the autoloader.
              *
              * You typically don't need to set this - leave it commented out to use auto-detection.
              * Only set this value if SimpleSAMLphp is in a non-standard location.
              *
              * Examples:
              * - SimpleSAMLphp v2.x: dirname( __FILE__ ) . '/simplesamlphp/vendor/autoload.php'
-             * - SimpleSAMLphp v1.x: dirname( __FILE__ ) . '/simplesamlphp/lib/_autoload.php'
              * - Composer (site root): ABSPATH . 'vendor/autoload.php'
              *
              * @param string
@@ -258,10 +256,7 @@ When this filter returns `false`, users are created as network users without bei
 
 == Installing SimpleSAMLphp ==
 
-The plugin supports both SimpleSAMLphp v1.x and v2.x. The autoloader is automatically detected:
-
-**SimpleSAMLphp v2.x** uses `vendor/autoload.php`
-**SimpleSAMLphp v1.x** uses `lib/_autoload.php`
+The plugin requires SimpleSAMLphp v2.x, which uses `vendor/autoload.php`. SimpleSAMLphp v1.x (which uses `lib/_autoload.php`) is no longer supported.
 
 = Default Search Paths =
 
@@ -272,7 +267,7 @@ The plugin automatically searches for SimpleSAMLphp in these locations:
 * `ABSPATH . 'vendor/simplesamlphp/simplesamlphp'` (Composer installation)
 * `plugin_dir_path . 'simplesamlphp'`
 
-For each path, the plugin checks for both `vendor/autoload.php` (v2.x) and `lib/_autoload.php` (v1.x).
+For each path, the plugin checks for `vendor/autoload.php`.
 
 **This means Composer installations work automatically!** If you run `composer require simplesamlphp/simplesamlphp` in your site root, the plugin will find it without any additional configuration.
 
@@ -383,6 +378,9 @@ If you're using the SimpleSAMLphp connection type:
 * It's always recommended to use the latest stable version of SimpleSAMLphp for security and compatibility.
 
 == Upgrade Notice ==
+= 2.3.6 =
+Breaking: Drops support for SimpleSAMLphp 1.x. Sites using the SimpleSAMLphp connection type must run SimpleSAMLphp 2.x. The internal (OneLogin) connection type is unaffected.
+
 = 2.3.5 =
 Security Notice: Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type. Update promptly. Encrypted assertions that use RSA-1.5 key transport are now rejected by default; see the changelog to opt back in.
 
@@ -400,6 +398,7 @@ Minimum supported PHP version is 7.3.
 == Changelog ==
 
 = 2.3.6-dev =
+* **BREAKING**: Drops support for SimpleSAMLphp 1.x [[#502](https://github.com/pantheon-systems/wp-saml-auth/issues/502)]. The plugin no longer detects the `SimpleSAML_Auth_Simple` class or the `lib/_autoload.php` autoloader. SimpleSAMLphp 2.x is required for the SimpleSAMLphp connection type; the internal (OneLogin) connection type is unaffected.
 
 = 2.3.5 (8 December 2026) =
 * **Security:** Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type.
