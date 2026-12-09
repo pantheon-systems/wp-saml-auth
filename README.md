@@ -3,8 +3,8 @@
 **Tags:** authentication, SAML  
 **Requires at least:** 6.4  
 **Tested up to:** 7.2  
-**Requires PHP:** 7.4  
-**Stable tag:** 2.3.6-dev  
+**Requires PHP:** 8.0  
+**Stable tag:** 3.0.0-dev  
 **License:** GPLv2 or later  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -386,8 +386,8 @@ Note: the declaration does need to be at the top of `_include.php`, to ensure Wo
 There is no third step. Because SimpleSAMLphp loads WordPress, which has WP Native PHP Sessions active, SimpleSAMLphp and WP SAML Auth will be able to communicate to one another on a multi web node environment.
 
 ## Upgrade Notice ##
-### 2.3.6 ###
-Breaking: Drops support for SimpleSAMLphp 1.x. Sites using the SimpleSAMLphp connection type must run SimpleSAMLphp 2.x. The internal (OneLogin) connection type is unaffected.
+### 3.0.0 ###
+Breaking: Requires PHP 8.0 or later. Sites on PHP 7.4 or earlier will not receive this update. Updates the bundled `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2. Also drops support for SimpleSAMLphp 1.x: sites using the SimpleSAMLphp connection type must run SimpleSAMLphp 2.x.
 
 ### 2.3.5 ###
 Security Notice: Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type. Update promptly. Encrypted assertions that use RSA-1.5 key transport are now rejected by default; see the changelog to opt back in.
@@ -405,8 +405,12 @@ Minimum supported PHP version is 7.3.
 
 ## Changelog ##
 
-### 2.3.6-dev ###
+### 3.0.0-dev ###
+* **BREAKING**: Raises the minimum supported PHP version to 8.0, as required by the updated SAML libraries.
 * **BREAKING**: Drops support for SimpleSAMLphp 1.x [[#502](https://github.com/pantheon-systems/wp-saml-auth/issues/502)]. The plugin no longer detects the `SimpleSAML_Auth_Simple` class or the `lib/_autoload.php` autoloader. SimpleSAMLphp 2.x is required for the SimpleSAMLphp connection type; the internal (OneLogin) connection type is unaffected.
+* Updates `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2, which adds `phpseclib/phpseclib` as a dependency. This includes the xmlseclibs 4.0 security fixes [[#523](https://github.com/pantheon-systems/wp-saml-auth/issues/523)].
+* Removes the PHP 8.4 "implicitly nullable parameter" deprecation notices that `onelogin/php-saml` 3.x emitted.
+* The library update does not affect the SimpleSAMLphp connection type; it uses the xmlseclibs bundled with SimpleSAMLphp.
 
 ### 2.3.5 (8 December 2026) ###
 * **Security:** Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type.
