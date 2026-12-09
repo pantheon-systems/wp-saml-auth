@@ -16,8 +16,8 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "onelogin/php-saml": "^3.11.1",
-        "php": "^7.3 || ^8.0"
+        "onelogin/php-saml": "^4.6",
+        "php": "^8.0"
     },
     "require-dev": {
         "behat/behat": "^3.14",
@@ -51,7 +51,7 @@
             "pantheon-systems/wpunit-helpers": true
         },
         "platform": {
-            "php": "7.4.33"
+            "php": "8.0.30"
         }
     }
 }
