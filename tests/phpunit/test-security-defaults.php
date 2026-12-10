@@ -68,6 +68,7 @@ class Test_Security_Defaults extends WP_UnitTestCase {
 		$settings = $provider->getSettings()->getSecurityData();
 		$this->assertSame( $expect_rsa15, $settings['allowRSA15KeyTransport'] );
 		$this->assertSame( $expect_assertions_signed, $settings['wantAssertionsSigned'] );
+		$this->assertTrue( $settings['rejectDeprecatedAlgorithm'] );
 	}
 
 	public function test_non_array_config_is_returned_unchanged() {
