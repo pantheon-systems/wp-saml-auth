@@ -79,8 +79,10 @@ class WP_SAML_Auth {
 	 *
 	 * RSA 1.5 key transport for encrypted assertions is refused unless a site opts
 	 * in with `security.allowRSA15KeyTransport`. The bundled SAML toolkit allows it
-	 * by default. This runs after the `wp_saml_auth_internal_config` filter so the
-	 * default also holds for sites that replace `internal_config` entirely.
+	 * by default. Deprecated signature and digest algorithms (such as SHA-1) are
+	 * rejected unless a site opts out with `security.rejectDeprecatedAlgorithm`.
+	 * This runs after the `wp_saml_auth_internal_config` filter so the defaults also
+	 * hold for sites that replace `internal_config` entirely.
 	 *
 	 * @param array $auth_config The internal configuration array for OneLogin.
 	 * @return array
@@ -90,7 +92,13 @@ class WP_SAML_Auth {
 			return $auth_config;
 		}
 		$security                = isset( $auth_config['security'] ) && is_array( $auth_config['security'] ) ? $auth_config['security'] : [];
-		$auth_config['security'] = array_merge( [ 'allowRSA15KeyTransport' => false ], $security );
+		$auth_config['security'] = array_merge(
+			[
+				'allowRSA15KeyTransport'    => false,
+				'rejectDeprecatedAlgorithm' => true,
+			],
+			$security
+		);
 		return $auth_config;
 	}
 

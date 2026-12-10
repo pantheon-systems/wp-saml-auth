@@ -444,7 +444,6 @@ class WP_SAML_Auth_Settings {
 				'type'    => 'select',
 				'choices' => [
 					''       => __( 'N/A', 'wp-saml-auth' ),
-					'sha1'   => 'sha1',
 					'sha256' => 'sha256',
 					'sha384' => 'sha384',
 					'sha512' => 'sha512',
