@@ -52,6 +52,19 @@
         },
         "platform": {
             "php": "7.4.33"
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-b8d5-f8d4-sfzq": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8",
+                    "PKSA-qm13-mzrz-mrcy": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8",
+                    "PKSA-s8y7-2chw-1rg9": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8",
+                    "PKSA-z2rb-kv94-fmmm": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8",
+                    "PKSA-6tmd-gxtt-h199": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8",
+                    "PKSA-3ppy-xmkz-gb4w": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8",
+                    "PKSA-jw3d-1qpm-mz68": "Mitigated by onelogin/php-saml >=3.9.0 (validates signatures/encrypted data before xmlseclibs 3.x processes them); fixed upstream only in xmlseclibs 4.0.0, which requires PHP 8"
+                }
+            }
         }
     }
 }
