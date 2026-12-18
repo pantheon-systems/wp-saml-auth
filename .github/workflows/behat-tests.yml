@@ -164,8 +164,6 @@ jobs:
       - name: Wait until wp-login.php serves the login form
         run: |
           set -e
-          # The homepage can be served from cache before PHP is warm, so check
-          # the page the Behat login step actually depends on.
           URL="https://${PANTHEON_SITE_URL}/wp-login.php"
           echo "Waiting for $URL ..."
           for i in $(seq 1 60); do
