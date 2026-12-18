@@ -4,7 +4,7 @@
 **Requires at least:** 6.4  
 **Tested up to:** 7.2  
 **Requires PHP:** 8.0  
-**Stable tag:** 3.0.0-dev  
+**Stable tag:** 3.0.0  
 **License:** GPLv2 or later  
 **License URI:** http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -407,7 +407,7 @@ Minimum supported PHP version is 7.3.
 
 ## Changelog ##
 
-### 3.0.0-dev ###
+### 3.0.0 (18 December 2026) ###
 * **BREAKING**: Raises the minimum supported PHP version to 8.0, as required by the updated SAML libraries.
 * Updates `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2, which adds `phpseclib/phpseclib` as a dependency. This includes the xmlseclibs 4.0 security fixes [[#523](https://github.com/pantheon-systems/wp-saml-auth/issues/523)].
 * Removes the PHP 8.4 "implicitly nullable parameter" deprecation notices that `onelogin/php-saml` 3.x emitted.
