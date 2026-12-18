@@ -40,7 +40,9 @@ class Test_SimpleSAMLphp_Autoloader extends WP_UnitTestCase {
 		remove_filter( 'wp_saml_auth_simplesamlphp_path_array', [ $this, 'filter_path_array' ] );
 		add_filter( 'wp_saml_auth_option', '_wp_saml_auth_filter_option', 10, 2 );
 
-		$this->remove_dir( $this->install_dir );
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+		( new WP_Filesystem_Direct( null ) )->rmdir( $this->install_dir, true );
 
 		parent::tearDown();
 	}
@@ -83,24 +85,5 @@ class Test_SimpleSAMLphp_Autoloader extends WP_UnitTestCase {
 		$expected_path = '' === $expected ? '' : $this->install_dir . '/' . $expected;
 
 		$this->assertSame( $expected_path, WP_SAML_Auth::get_simplesamlphp_autoloader() );
-	}
-
-	/**
-	 * Recursively delete a directory.
-	 *
-	 * @param string $dir Directory to delete.
-	 */
-	private function remove_dir( $dir ) {
-		if ( ! is_dir( $dir ) ) {
-			return;
-		}
-		foreach ( scandir( $dir ) as $entry ) {
-			if ( '.' === $entry || '..' === $entry ) {
-				continue;
-			}
-			$path = $dir . '/' . $entry;
-			is_dir( $path ) ? $this->remove_dir( $path ) : unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-		}
-		rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 	}
 }
