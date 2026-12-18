@@ -161,18 +161,20 @@ jobs:
           set -eux
           bash bin/behat-prepare.sh
 
-      - name: Wait until site responds
+      - name: Wait until wp-login.php serves the login form
         run: |
           set -e
-          URL="https://${PANTHEON_SITE_URL}"
+          # The homepage can be served from cache before PHP is warm, so check
+          # the page the Behat login step actually depends on.
+          URL="https://${PANTHEON_SITE_URL}/wp-login.php"
           echo "Waiting for $URL ..."
           for i in $(seq 1 60); do
-            if curl -fsSL -o /dev/null "$URL"; then
+            if curl -fsSL --max-time 30 "$URL" | grep -Eq 'name="log"|id="user_login"'; then
               echo "OK"; exit 0
             fi
             sleep 5
           done
-          echo "Site never became ready: $URL"
+          echo "Login form never became available: $URL"
           exit 1
 
       - name: Run Behat

@@ -29,6 +29,7 @@ class AdminLogIn implements Context, SnippetAcceptingContext {
     public function ILogInAsAnAdmin()
     {
         $this->minkContext->visit('wp-login.php');
+        $this->assertLoginFormPresent();
         $this->minkContext->fillField('username', getenv('WORDPRESS_ADMIN_USERNAME'));
         $this->minkContext->fillField('password', getenv('WORDPRESS_ADMIN_PASSWORD'));
         $this->minkContext->pressButton('submit');
@@ -37,6 +38,28 @@ class AdminLogIn implements Context, SnippetAcceptingContext {
     	$this->followSamlRedirectManually();
 
         $this->minkContext->assertPageAddress("wp-admin/");
+    }
+
+    /**
+     * Fail with response details when wp-login.php did not render the login form.
+     *
+     * Without this, a slow or erroring site surfaces only as a bare
+     * "Form field not found" and the actual response is lost.
+     */
+    private function assertLoginFormPresent()
+    {
+        $session = $this->minkContext->getSession();
+        if (null !== $session->getPage()->findField('username')) {
+            return;
+        }
+
+        $body = trim(preg_replace('/\s+/', ' ', strip_tags($session->getPage()->getContent())));
+        throw new \RuntimeException(sprintf(
+            "Login form not found on wp-login.php.\nStatus: %s\nURL: %s\nBody (first 1000 chars): %s",
+            $session->getStatusCode(),
+            $session->getCurrentUrl(),
+            substr($body, 0, 1000)
+        ));
     }
 
     /**
