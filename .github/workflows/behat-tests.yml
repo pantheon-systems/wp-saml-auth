@@ -161,13 +161,16 @@ jobs:
           set -eux
           bash bin/behat-prepare.sh
 
-      - name: Wait until wp-login.php serves the login form
+      - name: Wait until the login form is served
         run: |
           set -e
+          # wp-login.php redirects to the SimpleSAMLphp login page
+          # (permit_wp_login is false), so follow redirects and check its form.
           URL="https://${PANTHEON_SITE_URL}/wp-login.php"
+          JAR="$(mktemp)"
           echo "Waiting for $URL ..."
           for i in $(seq 1 60); do
-            if curl -fsSL --max-time 30 "$URL" | grep -Eq 'name="log"|id="user_login"'; then
+            if curl -fsSL --max-time 30 -c "$JAR" -b "$JAR" "$URL" | grep -q 'name="username"'; then
               echo "OK"; exit 0
             fi
             sleep 5
