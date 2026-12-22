@@ -71,7 +71,7 @@ function wpsa_filter_option( $value, $option_name ) { // phpcs:ignore WordPress.
 		 * Follow the standard implementation by installing SimpleSAMLphp
 		 * alongside the plugin, and provide the path to its autoloader.
 		 * Alternatively, this plugin will work if it can find the
-		 * `SimpleSAML_Auth_Simple` class.
+		 * `SimpleSAML\Auth\Simple` class (SimpleSAMLphp 2.x).
 		 *
 		 * @param string
 		 */

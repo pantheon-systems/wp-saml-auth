@@ -10,7 +10,6 @@ Thumbs.db
 .gitignore
 .distignore
 behat.yml
-behat-1.18.yml
 catalog-info.yml
 CODEOWNERS
 composer.lock

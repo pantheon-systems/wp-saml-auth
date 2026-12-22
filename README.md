@@ -106,17 +106,15 @@ To configure the plugin with a filter, or for additional detail on each setting,
              * Path to SimpleSAMLphp autoloader.
              *
              * SimpleSAMLphp v2.x uses 'vendor/autoload.php'
-             * SimpleSAMLphp v1.x uses 'lib/_autoload.php'
              *
              * The plugin will automatically search for SimpleSAMLphp in common
-             * installation paths and detect the correct autoloader for both versions.
+             * installation paths and detect the autoloader.
              *
              * You typically don't need to set this - leave it commented out to use auto-detection.
              * Only set this value if SimpleSAMLphp is in a non-standard location.
              *
              * Examples:
              * - SimpleSAMLphp v2.x: dirname( __FILE__ ) . '/simplesamlphp/vendor/autoload.php'
-             * - SimpleSAMLphp v1.x: dirname( __FILE__ ) . '/simplesamlphp/lib/_autoload.php'
              * - Composer (site root): ABSPATH . 'vendor/autoload.php'
              *
              * @param string
@@ -258,7 +256,7 @@ When this filter returns `false`, users are created as network users without bei
 
 ### Installing SimpleSAMLphp
 
-The plugin targets SimpleSAMLphp v2.x, which uses `vendor/autoload.php`. Older v1.x installs (using `lib/_autoload.php`) may still be auto-detected, but are no longer tested and should be upgraded to v2.x.
+The plugin requires SimpleSAMLphp v2.x, which uses `vendor/autoload.php`. SimpleSAMLphp v1.x (which uses `lib/_autoload.php`) is no longer supported.
 
 #### Default Search Paths
 
@@ -269,7 +267,7 @@ The plugin automatically searches for SimpleSAMLphp in these locations:
 * `ABSPATH . 'vendor/simplesamlphp/simplesamlphp'` (Composer installation)
 * `plugin_dir_path . 'simplesamlphp'`
 
-For each path, the plugin checks for `vendor/autoload.php` (v2.x), falling back to the untested `lib/_autoload.php` (v1.x).
+For each path, the plugin checks for `vendor/autoload.php`.
 
 **This means Composer installations work automatically!** If you run `composer require simplesamlphp/simplesamlphp` in your site root, the plugin will find it without any additional configuration. You still need to configure both SimpleSAMLphp (config files, metadata) and the WP SAML Auth plugin settings as documented below.
 
@@ -389,7 +387,7 @@ There is no third step. Because SimpleSAMLphp loads WordPress, which has WP Nati
 
 ## Upgrade Notice ##
 ### 3.0.0 ###
-Breaking: Requires PHP 8.0 or later. Sites on PHP 7.4 or earlier will not receive this update. Updates the bundled `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2.
+Breaking: Requires PHP 8.0 or later. Sites on PHP 7.4 or earlier will not receive this update. Updates the bundled `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2. Also drops support for SimpleSAMLphp 1.x: sites using the SimpleSAMLphp connection type must run SimpleSAMLphp 2.x.
 
 ### 2.3.5 ###
 Security Notice: Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type. Update promptly. Encrypted assertions that use RSA-1.5 key transport are now rejected by default; see the changelog to opt back in.
@@ -409,9 +407,10 @@ Minimum supported PHP version is 7.3.
 
 ### 3.0.0-dev ###
 * **BREAKING**: Raises the minimum supported PHP version to 8.0, as required by the updated SAML libraries.
+* **BREAKING**: Drops support for SimpleSAMLphp 1.x [[#502](https://github.com/pantheon-systems/wp-saml-auth/issues/502)]. The plugin no longer detects the `SimpleSAML_Auth_Simple` class or the `lib/_autoload.php` autoloader. SimpleSAMLphp 2.x is required for the SimpleSAMLphp connection type; the internal (OneLogin) connection type is unaffected.
 * Updates `onelogin/php-saml` to 4.6.0 and `robrichards/xmlseclibs` to 4.0.2, which adds `phpseclib/phpseclib` as a dependency. This includes the xmlseclibs 4.0 security fixes [[#523](https://github.com/pantheon-systems/wp-saml-auth/issues/523)].
 * Removes the PHP 8.4 "implicitly nullable parameter" deprecation notices that `onelogin/php-saml` 3.x emitted.
-* The SimpleSAMLphp connection type is unaffected; it uses the xmlseclibs bundled with SimpleSAMLphp.
+* The library update does not affect the SimpleSAMLphp connection type; it uses the xmlseclibs bundled with SimpleSAMLphp.
 
 ### 2.3.5 (8 December 2026) ###
 * **Security:** Updates the bundled `onelogin/php-saml` to 3.11.1, which fixes XML signature validation weaknesses in the internal SAML connection type.
